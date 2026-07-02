@@ -14,14 +14,19 @@ pub fn parse(tokens: &[Token]) -> Result<List, ParseError> {
 
     while tokens[pos] != Token::Eof {
         let (pipeline, background) = parse_pipeline(tokens, &mut pos)?;
-        pipelines.push(Pipeline { commands: pipeline, background });
+        pipelines.push(Pipeline {
+            commands: pipeline,
+            background,
+        });
 
         if tokens[pos] == Token::Background {
             skip_separators(tokens, &mut pos);
         } else if is_separator(&tokens[pos]) {
             skip_separators(tokens, &mut pos);
         } else if tokens[pos] != Token::Eof {
-            return Err(ParseError { message: "unexpected token" });
+            return Err(ParseError {
+                message: "unexpected token",
+            });
         }
     }
 
@@ -54,13 +59,16 @@ fn parse_command(tokens: &[Token], pos: &mut usize) -> Result<Command, ParseErro
     let mut argv = Vec::new();
     let mut redirects = Vec::new();
 
-    // Must have at least one WORD before redirects
     match &tokens[*pos] {
         Token::Word(w) => {
             argv.push(w.clone());
             *pos += 1;
         }
-        _ => return Err(ParseError { message: "expected command name" }),
+        _ => {
+            return Err(ParseError {
+                message: "expected command name",
+            });
+        }
     }
 
     loop {
@@ -98,7 +106,9 @@ fn expect_word(tokens: &[Token], pos: &mut usize) -> Result<String, ParseError> 
             *pos += 1;
             Ok(s)
         }
-        _ => Err(ParseError { message: "expected filename after redirect" }),
+        _ => Err(ParseError {
+            message: "expected filename after redirect",
+        }),
     }
 }
 
@@ -126,12 +136,18 @@ mod tests {
     #[test]
     fn simple_command() {
         let list = p("echo hello").unwrap();
-        assert_eq!(list, List {
-            pipelines: vec![Pipeline {
-                commands: vec![Command { argv: vec!["echo".into(), "hello".into()], redirects: vec![] }],
-                background: false,
-            }],
-        });
+        assert_eq!(
+            list,
+            List {
+                pipelines: vec![Pipeline {
+                    commands: vec![Command {
+                        argv: vec!["echo".into(), "hello".into()],
+                        redirects: vec![]
+                    }],
+                    background: false,
+                }],
+            }
+        );
     }
 
     #[test]
@@ -149,7 +165,10 @@ mod tests {
         let list = p("cat < a > b").unwrap();
         let cmd = &list.pipelines[0].commands[0];
         assert_eq!(cmd.argv, vec!["cat"]);
-        assert_eq!(cmd.redirects, vec![Redirect::In("a".into()), Redirect::Out("b".into())]);
+        assert_eq!(
+            cmd.redirects,
+            vec![Redirect::In("a".into()), Redirect::Out("b".into())]
+        );
     }
 
     #[test]

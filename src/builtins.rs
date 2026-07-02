@@ -7,6 +7,7 @@ pub fn run_builtin(argv: &[String], env: &mut HashMap<String, String>) -> Option
         "exit" => builtin_exit(argv),
         "export" => Some(builtin_export(argv, env)),
         "unset" => Some(builtin_unset(argv, env)),
+        "pwd" => Some(builtin_pwd()),
         _ => None,
     }
 }
@@ -32,9 +33,7 @@ fn builtin_cd(argv: &[String], env: &HashMap<String, String>) -> i32 {
 }
 
 fn builtin_exit(argv: &[String]) -> Option<i32> {
-    let code = argv.get(1)
-        .and_then(|s| s.parse::<i32>().ok())
-        .unwrap_or(0);
+    let code = argv.get(1).and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
     std::process::exit(code);
 }
 
@@ -43,7 +42,6 @@ fn builtin_export(argv: &[String], env: &mut HashMap<String, String>) -> i32 {
         if let Some((k, v)) = arg.split_once('=') {
             env.insert(k.to_string(), v.to_string());
         }
-        // export VAR without '=' is a no-op at this stage (no export set yet)
     }
     0
 }
@@ -53,6 +51,19 @@ fn builtin_unset(argv: &[String], env: &mut HashMap<String, String>) -> i32 {
         env.remove(arg);
     }
     0
+}
+
+fn builtin_pwd() -> i32 {
+    match env::current_dir() {
+        Ok(dir) => {
+            println!("{}", dir.display());
+            0
+        }
+        Err(e) => {
+            eprintln!("pwd: {}", e);
+            1
+        }
+    }
 }
 
 #[cfg(test)]

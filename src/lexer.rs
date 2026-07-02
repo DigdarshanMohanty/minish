@@ -61,7 +61,10 @@ pub fn lex(input: &str) -> Result<Vec<Token>, LexError> {
                     i += 1;
                 }
                 if i >= bytes.len() {
-                    return Err(LexError { offset: start - 1, message: "unclosed single quote" });
+                    return Err(LexError {
+                        offset: start - 1,
+                        message: "unclosed single quote",
+                    });
                 }
                 let word = input[start..i].to_string();
                 tokens.push(Token::Word(word));
@@ -74,7 +77,10 @@ pub fn lex(input: &str) -> Result<Vec<Token>, LexError> {
                     i += 1;
                 }
                 if i >= bytes.len() {
-                    return Err(LexError { offset: start - 1, message: "unclosed double quote" });
+                    return Err(LexError {
+                        offset: start - 1,
+                        message: "unclosed double quote",
+                    });
                 }
                 let word = input[start..i].to_string();
                 tokens.push(Token::Word(word));
@@ -95,7 +101,10 @@ pub fn lex(input: &str) -> Result<Vec<Token>, LexError> {
 }
 
 fn is_delimiter(b: u8) -> bool {
-    matches!(b, b' ' | b'\t' | b'\n' | b'|' | b'&' | b';' | b'<' | b'>' | b'\'' | b'"')
+    matches!(
+        b,
+        b' ' | b'\t' | b'\n' | b'|' | b'&' | b';' | b'<' | b'>' | b'\'' | b'"'
+    )
 }
 
 #[cfg(test)]
@@ -106,7 +115,11 @@ mod tests {
     fn words() {
         assert_eq!(
             lex("echo hello").unwrap(),
-            vec![Token::Word("echo".into()), Token::Word("hello".into()), Token::Eof]
+            vec![
+                Token::Word("echo".into()),
+                Token::Word("hello".into()),
+                Token::Eof
+            ]
         );
     }
 

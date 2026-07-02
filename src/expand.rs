@@ -94,8 +94,7 @@ fn glob_match_inner(p: &[char], n: &[char]) -> bool {
     match (p.first(), n.first()) {
         (None, None) => true,
         (Some(&'*'), _) => {
-            glob_match_inner(&p[1..], n)
-                || (!n.is_empty() && glob_match_inner(p, &n[1..]))
+            glob_match_inner(&p[1..], n) || (!n.is_empty() && glob_match_inner(p, &n[1..]))
         }
         (Some(&'?'), Some(_)) => glob_match_inner(&p[1..], &n[1..]),
         (Some(pc), Some(nc)) if pc == nc => glob_match_inner(&p[1..], &n[1..]),
